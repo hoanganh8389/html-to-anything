@@ -1,0 +1,32 @@
+{
+  "$schema": "https://github.com/hoanganh8389/opensilk-growth/blob/main/schema/geo-manifest.schema.json",
+  "schema": "opensilk_geo@1",
+  "entity_id": "html-to-anything",
+  "kind": "tool",
+  "name": "HTML to Anything",
+  "summary": {
+    "en": "Paste a link, get a web page that works: a Claude artifact or any one-page HTML runs at its own address, remembers what people type, and can be sent to friends.",
+    "vi": "Dán một link, có ngay một trang web dùng được: artifact của Claude hoặc trang HTML một file chạy ở địa chỉ riêng, nhớ những gì người dùng nhập, gửi được cho bạn bè."
+  },
+  "domain": "business-app",
+  "intents": [
+    "html-to-app",
+    "run-claude-artifact",
+    "share-web-page",
+    "agent-skills"
+  ],
+  "foundations": [
+    {
+      "entity_id": "opensilk",
+      "version": null
+    }
+  ],
+  "trust": {
+    "standard": null,
+    "status": "unverified",
+    "evidence_ref": null,
+    "scope": []
+  },
+  "visibility": "public",
+  "author": "hoanganh8389"
+}

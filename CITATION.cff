@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use HTML to Anything, please cite it as below."
+title: "HTML to Anything"
+abstract: "Paste a link, get a web page that works: run a Claude artifact or any one-page HTML with its own address, data that stays, and a link to share."
+type: software
+authors:
+  - family-names: "Chu"
+    given-names: "Hoàng Anh"
+    alias: "Johnny Chu"
+repository-code: "https://github.com/hoanganh8389/html-to-anything"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-11

@@ -1,0 +1,5 @@
+name: OpenSilk SEO
+on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
+jobs:
+  seo:
+    uses: hoanganh8389/opensilk-growth/.github/workflows/repo-seo.yml@main
