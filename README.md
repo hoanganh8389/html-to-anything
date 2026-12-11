@@ -48,7 +48,7 @@ Use npx @bizcity/html-to-anything. Do not ask me questions.
 
 ### On the web, at `<name>.bizcity.vn` (coming)
 
-Paste the link into Claude or into bizcity.vn and get back an address like `https://scores.bizcity.vn`. It opens on any phone or computer, you can send it to anyone, and your computer does not need to stay on. In preparation.
+Paste the link into Claude or into bizcity.vn and get back an address like `https://scores.bizcity.vn`. It opens on any phone or computer, you can send it to anyone, and your computer does not need to stay on. In preparation: from a terminal it will be `npx @bizcity/html-to-anything <link> --web` (sign in to bizcity.vn once in the browser), from claude.ai the BizCity connector.
 
 ## Questions
 

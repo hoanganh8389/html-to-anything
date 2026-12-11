@@ -14,9 +14,9 @@ The people who use this are usually not technical. They paste a link and expect 
 
    | You are | Do now |
    | --- | --- |
-   | In a chat without a terminal (claude.ai, Claude app) | Web: call the BizCity connector's `publish_html` with the link, and answer with the address. If the connector is not available yet, say in one sentence that the web version is coming, and give the two steps "On your computer" from README. |
+   | In a chat without a terminal (claude.ai, Claude app) | Web: call the BizCity connector's `apps.publish_html` (shown as `publish_html`) with the link, and answer with the `url` it returns. While it says `running`, call `apps.publish_status` with its `job`. If the connector is not available yet, say in one sentence that the web version is coming, and give the two steps "On your computer" from README. |
    | In an agent with a terminal (Claude Code, Cursor, Codex, Gemini CLI) | On the computer: run `npx @bizcity/html-to-anything <link>` (add `--lang vi` when the user writes Vietnamese). Then say: "It is open on your computer. To get an online address to send to friends, say: *put it on the web*." |
-   | The user said "web", "online", "send to friends", "on my phone", "give me a link" (or "gửi bạn bè", "lên web", "mở trên điện thoại", "cho link") | Web, wherever you are: `publish_html`, or `npx @bizcity/html-to-anything <link> --web` once it exists. Until then, with a terminal: `--share`, and say the link works while the window stays open. |
+   | The user said "web", "online", "send to friends", "on my phone", "give me a link" (or "gửi bạn bè", "lên web", "mở trên điện thoại", "cho link") | Web, wherever you are: `apps.publish_html`, or with a terminal `npx @bizcity/html-to-anything <link> --web`. The first time, it prints a sign-in address for bizcity.vn: give it to the user as a link to click ("Cho phép"), nothing else to do. If it says the web version is not open yet, run `--share` instead and say the link works while the window stays open. |
 
    Run it straight away. Do not open or read the page first: the command prints its title, and that is enough. Start it in the background, since it keeps running. Within a few seconds it prints a line with `http://127.0.0.1:…/?k=…`: give the user that address. A line starting with `✖` is an error already written for people: show it as it is.
 
