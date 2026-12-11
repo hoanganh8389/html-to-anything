@@ -1,0 +1,46 @@
+{
+  "name": "html-to-anything",
+  "version": "0.1.0",
+  "description": "Run a Claude artifact as a real web app with one command: its own address, data that stays, a link to share with friends. Then grow it into a business application on OpenSilk with Clone Everything.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "html-to-anything": "./bin/html-to-anything.mjs",
+    "h2a": "./bin/html-to-anything.mjs"
+  },
+  "exports": {
+    ".": "./src/mod.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "examples/",
+    "README.md",
+    "README.vi.md",
+    "SKILL.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test": "node --test --no-warnings tests/*.test.mjs",
+    "test:browser": "node --no-warnings tests/browser/e2e.mjs"
+  },
+  "keywords": [
+    "claude",
+    "artifact",
+    "self-host",
+    "localStorage",
+    "share",
+    "opensilk",
+    "clone-everything"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoanganh8389/html-to-anything.git"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}

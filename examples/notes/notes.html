@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Notes</title>
+<meta name="description" content="A small artifact like the ones Claude makes: private notes kept with localStorage, and a board shared by everyone through window.storage.">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #1d2939; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
+  form { display: flex; gap: .5rem; } input { flex: 1; padding: .5rem; font: inherit; }
+  button { padding: .5rem .9rem; font: inherit; cursor: pointer; }
+  ul { padding-left: 1.2rem; } li { margin: .25rem 0; }
+  small { color: #667085; }
+</style>
+</head>
+<body>
+<h1>Team Notes</h1>
+
+<h2>My notes <small>(only me — localStorage)</small></h2>
+<form id="noteForm"><input id="note" placeholder="Write a note" autocomplete="off"><button>Add</button></form>
+<ul id="notes"></ul>
+
+<h2>Board <small>(everyone — window.storage, shared)</small></h2>
+<form id="postForm"><input id="post" placeholder="Post to the board" autocomplete="off"><button>Post</button></form>
+<ul id="board"></ul>
+
+<script>
+const notes = JSON.parse(localStorage.getItem('notes') || '[]');
+function drawNotes() {
+  document.getElementById('notes').innerHTML = '';
+  for (const n of notes) {
+    const li = document.createElement('li'); li.textContent = n.text; document.getElementById('notes').appendChild(li);
+  }
+}
+document.getElementById('noteForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('note');
+  if (!input.value.trim()) return;
+  notes.push({ text: input.value.trim(), at: new Date().toISOString() });
+  localStorage.setItem('notes', JSON.stringify(notes));
+  input.value = ''; drawNotes();
+});
+
+async function loadBoard() {
+  let posts = [];
+  try { const r = await window.storage.get('board', true); if (r) posts = JSON.parse(r.value); } catch (e) { console.warn(e); }
+  return posts;
+}
+async function drawBoard() {
+  const posts = await loadBoard();
+  const ul = document.getElementById('board'); ul.innerHTML = '';
+  for (const p of posts) { const li = document.createElement('li'); li.textContent = p.text; ul.appendChild(li); }
+}
+document.getElementById('postForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('post');
+  if (!input.value.trim()) return;
+  const posts = await loadBoard();
+  posts.push({ text: input.value.trim(), at: new Date().toISOString() });
+  await window.storage.set('board', JSON.stringify(posts), true);
+  input.value = ''; drawBoard();
+});
+
+drawNotes();
+drawBoard();
+</script>
+</body>
+</html>
