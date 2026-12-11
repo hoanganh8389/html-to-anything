@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { businessDoc } from './promote.mjs';
 import { prepareApp, readMeta, SourceError } from './source.mjs';
+import { startHost } from './host.mjs';
 import { startServer } from './server.mjs';
 import { openTunnel } from './share.mjs';
 import { openStore } from './store.mjs';
@@ -19,6 +20,7 @@ Usage:
   npx @bizcity/html-to-anything <artifact> [options]     run it (one command)
   npx @bizcity/html-to-anything export <app-folder>      all saved data as JSON
   npx @bizcity/html-to-anything promote <app-folder>     draft business-doc.md for Clone Everything
+  npx @bizcity/html-to-anything host --root <folder>     for servers: many apps by host name (docs/HOST.md)
 
 <artifact> is a .html / .jsx file, a public claude.ai artifact link, or an app folder made earlier.
 
@@ -55,6 +57,7 @@ Cách dùng:
   npx @bizcity/html-to-anything <artifact> [tuỳ chọn]    chạy (một lệnh)
   npx @bizcity/html-to-anything export <thư-mục-app>     xuất toàn bộ dữ liệu ra JSON
   npx @bizcity/html-to-anything promote <thư-mục-app>    soạn business-doc.md cho Clone Everything
+  npx @bizcity/html-to-anything host --root <thư-mục>    cho máy chủ: nhiều app theo tên miền (docs/HOST.md)
 
 <artifact> là file .html / .jsx, link artifact công khai trên claude.ai, hoặc thư mục app đã tạo trước đó.
 
@@ -131,6 +134,7 @@ export async function main(argv) {
       options: {
         share: { type: 'boolean' }, lan: { type: 'boolean' }, data: { type: 'string' }, name: { type: 'string' },
         port: { type: 'string' }, 'no-open': { type: 'boolean' }, lang: { type: 'string' }, out: { type: 'string' },
+        root: { type: 'string' }, 'admin-port': { type: 'string' }, bind: { type: 'string' }, domains: { type: 'string' }, 'report-url': { type: 'string' },
         help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
       },
     });
@@ -156,6 +160,29 @@ export async function main(argv) {
       const file = o.out ?? join(dir, 'export.json');
       writeFileSync(file, JSON.stringify(out, null, 2) + '\n');
       console.log(t.exported(relative(process.cwd(), file) || file));
+      return 0;
+    }
+    if (cmd === 'host') {
+      const key = process.env.H2A_PROVISION_KEY;
+      if (!key || key.length < 24) { console.error('✖ Set H2A_PROVISION_KEY (at least 24 characters): the key the factory (open-setup) uses to call /_sites/v1.'); return 2; }
+      const root = resolve(o.root ?? 'html-apps');
+      const h = await startHost({
+        root, key,
+        domains: (o.domains ?? 'bizcity.vn').split(',').map((d) => d.trim()).filter(Boolean),
+        reportUrl: o['report-url'] ?? 'https://bizcity.vn/bao-vi-pham/',
+        bind: o.bind ?? '127.0.0.1',
+        port: o.port ? Number(o.port) : 4400,
+        adminPort: o['admin-port'] ? Number(o['admin-port']) : 4401,
+      });
+      console.log(`html-host ${VERSION}
+  apps:  http://${o.bind ?? '127.0.0.1'}:${h.publicPort}  (by Host header)
+  admin: http://${o.bind ?? '127.0.0.1'}:${h.adminPort}/_sites/v1  (Bearer H2A_PROVISION_KEY)
+  root:  ${root}`);
+      await new Promise((resolveStop) => {
+        const stop = () => h.close().then(resolveStop);
+        process.once('SIGINT', stop);
+        process.once('SIGTERM', stop);
+      });
       return 0;
     }
     if (cmd === 'promote') {

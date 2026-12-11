@@ -76,6 +76,8 @@ export function openStore(file) {
     },
     scopes() { return q.scopes.all().map((r) => ({ scope: r.scope, keys: r.n })); },
     dump() { return q.dump.all(); },
+    /** A consistent copy of the whole database in one file (works while the app is in use). */
+    backupTo(file) { db.prepare('VACUUM INTO ?').run(file); },
     close() { db.close(); },
   };
 }

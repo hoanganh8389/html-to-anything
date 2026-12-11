@@ -76,6 +76,22 @@ async function fetchText(fetchImpl, url) {
   return await res.text();
 }
 
+/** Download what a link points to: a public claude.ai artifact, or one web page / one .jsx file. Returns { content, kind }. */
+export async function loadLink(arg, fetchImpl) {
+  if (CLAUDE_LINK.test(arg) || FRAME_HOST.test(arg)) return { content: await fetchClaudeArtifact(arg, fetchImpl), kind: 'html' };
+  // Any other link to one web page or one .jsx file (a raw gist, a raw GitHub file, a shared .html…).
+  let content = await fetchText(fetchImpl ?? fetch, arg);
+  const kind = kindOf(new URL(arg).pathname) === 'jsx' && !/^\s*</.test(content) ? 'jsx' : 'html';
+  if (kind === 'html' && !/<html|<body|<div|<script/i.test(content)) throw new SourceError('NOT_HTML', 'The link did not return a web page.');
+  if (kind === 'html') content = stripClaudeRuntime(content);
+  return { content, kind };
+}
+
+/** The title used when an artifact has none. */
+export function fallbackTitle(link) {
+  return CLAUDE_LINK.exec(link)?.[1] ?? (basename(new URL(link).pathname, extname(new URL(link).pathname)) || 'app');
+}
+
 export function isLink(arg) { return /^https?:\/\//i.test(arg); }
 
 export function readMeta(dir) {
@@ -106,17 +122,7 @@ export async function prepareApp(arg, { cwd = process.cwd(), name, data, fetchIm
   // 2. A link or a file: read the artifact.
   let content, kind, source;
   if (isLink(arg)) {
-    if (CLAUDE_LINK.test(arg) || FRAME_HOST.test(arg)) {
-      content = await fetchClaudeArtifact(arg, fetchImpl);
-      kind = 'html';
-    } else {
-      // Any other link to one web page or one .jsx file (a raw gist, a raw GitHub file, a shared .html…).
-      content = await fetchText(fetchImpl ?? fetch, arg);
-      const path = new URL(arg).pathname;
-      kind = kindOf(path) === 'jsx' && !/^\s*</.test(content) ? 'jsx' : 'html';
-      if (kind === 'html' && !/<html|<body|<div|<script/i.test(content)) throw new SourceError('NOT_HTML', 'The link did not return a web page.');
-      if (kind === 'html') content = stripClaudeRuntime(content);
-    }
+    ({ content, kind } = await loadLink(arg, fetchImpl));
     source = arg;
   } else {
     if (!existsSync(asPath)) throw new SourceError('NOT_FOUND', `File not found: ${arg}`);

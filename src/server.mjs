@@ -51,7 +51,7 @@ function sameSecret(a, b) {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-function send(res, status, body, headers = {}) {
+export function send(res, status, body, headers = {}) {
   const isJson = typeof body !== 'string';
   res.writeHead(status, {
     'content-type': isJson ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
@@ -63,7 +63,7 @@ function send(res, status, body, headers = {}) {
   res.end(isJson ? JSON.stringify(body) : body);
 }
 
-function readBody(req) {
+export function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
@@ -77,22 +77,28 @@ function readBody(req) {
   });
 }
 
-function escHtml(s) {
+export function escHtml(s) {
   return String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
 }
 
-/** The page at "/": our code only. The artifact runs in the sandboxed iframe, never here. */
-export function framePage(title, src, lang = 'en') {
+/**
+ * The page at "/": our code only. The artifact runs in the sandboxed iframe, never here.
+ * banner (web host only): { text, linkText, href } — a thin bar above the app ("made by a user · report").
+ */
+export function framePage(title, src, lang = 'en', banner = null) {
   const t = escHtml(title);
+  const bar = banner
+    ? `<div class="h2a-bar">${escHtml(banner.text)} · <a href="${escHtml(banner.href)}" target="_blank" rel="noopener noreferrer">${escHtml(banner.linkText)}</a></div>`
+    : '';
   return `<!DOCTYPE html>
 <html lang="${lang === 'vi' ? 'vi' : 'en'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${t}</title>
-<style>html,body{margin:0;height:100%;background:#fff}iframe{display:block;border:0;width:100%;height:100%}</style>
+<style>html,body{margin:0;height:100%;background:#fff}body{display:flex;flex-direction:column}iframe{display:block;border:0;width:100%;flex:1}.h2a-bar{font:12px/24px system-ui,sans-serif;color:#555;background:#f4f4f5;border-bottom:1px solid #e4e4e7;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h2a-bar a{color:#555}</style>
 </head>
-<body><iframe src="${escHtml(src)}" title="${t}" sandbox="${SANDBOX}" allow="clipboard-write; fullscreen"></iframe></body>
+<body>${bar}<iframe src="${escHtml(src)}" title="${t}" sandbox="${SANDBOX}" allow="clipboard-write; fullscreen"></iframe></body>
 </html>
 `;
 }
@@ -115,11 +121,11 @@ const DENIED = {
 };
 
 /**
- * Start serving the app folder. Returns { server, port, store, close() }.
- * meta: artifact.json — { title, kind, data: 'personal'|'shared', key, id }.
+ * The request handler of one app: frame, content, storage API.
+ * access: "key" (the link carries ?k=…, the default on a computer) or "public" (web host: anyone with the address).
+ * banner: shown above the app on the web host (see framePage).
  */
-export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', lang = 'en', tries = 20 } = {}) {
-  const store = openStore(join(dir, 'data.db'));
+export function createAppHandler(dir, meta, store, { lang = 'en', access = 'key', banner = null } = {}) {
   const ck = `h2a_${meta.id}_k`;
   const cv = `h2a_${meta.id}_v`;
 
@@ -164,9 +170,9 @@ export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', 
     const setCookies = [];
     const cookieAttrs = 'Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000';
 
-    // Access: the key in the link, remembered in a cookie.
-    const fromLink = url.searchParams.get('k');
-    if (!sameSecret(cookies[ck], meta.key)) {
+    // Access: the key in the link, remembered in a cookie. A public app (web host) needs no key.
+    const fromLink = access === 'public' ? null : url.searchParams.get('k');
+    if (access !== 'public' && !sameSecret(cookies[ck], meta.key)) {
       if (!sameSecret(fromLink, meta.key)) {
         const [h, p] = DENIED[lang] ?? DENIED.en;
         return send(res, 403, `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h}</title><body style="font:16px system-ui;max-width:32rem;margin:15vh auto;padding:0 16px"><h1 style="font-size:1.3rem">${h}</h1><p>${p}</p>`);
@@ -193,7 +199,7 @@ export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', 
   async function route(req, res, url, visitor, token, extra) {
     try {
       if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-        return send(res, 200, framePage(meta.title, `/__content/?t=${mintToken(visitor)}`, lang), {
+        return send(res, 200, framePage(meta.title, `/__content/?t=${mintToken(visitor)}`, lang, banner), {
           ...extra,
           'content-security-policy': "default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
         });
@@ -231,6 +237,16 @@ export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', 
     }
   }
 
+  return handle;
+}
+
+/**
+ * Start serving the app folder. Returns { server, port, store, close() }.
+ * meta: artifact.json — { title, kind, data: 'personal'|'shared', key, id }.
+ */
+export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', lang = 'en', tries = 20 } = {}) {
+  const store = openStore(join(dir, 'data.db'));
+  const handle = createAppHandler(dir, meta, store, { lang });
   const server = createServer((req, res) => { handle(req, res).catch((e) => { console.error(e); try { send(res, 500, { error: 'INTERNAL' }); } catch { /* sent */ } }); });
 
   let bound = null;

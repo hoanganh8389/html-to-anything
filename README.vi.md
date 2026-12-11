@@ -93,11 +93,13 @@ Chạy `npx @bizcity/html-to-anything promote <tên-thư-mục>`. Lệnh này vi
 - Mọi lời gọi đều cần khoá của app. Đến từ 127.0.0.1 không được coi là chủ, vì đường hầm cũng tới từ đó.
 - Trang chạy trong vùng cách ly: địa chỉ mở ra là một khung không có script nào của khách, artifact chạy bên trong ở "gốc rỗng" (không có cookie, chỉ gửi dữ liệu về máy chủ của chính nó), giống hệt bản web ở `<tên>.bizcity.vn` sau này. Đã thử trên Chrome và Edge với một trang cố tình phá.
 - Giới hạn: Node ≥ 22.13; artifact chỉ gửi dữ liệu về máy chủ của chính nó (gọi API bên ngoài bị chặn, như trong Claude); `sessionStorage` mất khi tải lại trang; không có `indexedDB`; `window.claude.complete` chỉ chạy trong Claude; chưa hỗ trợ shadcn/ui (`@/components/ui/...`); dữ liệu chung theo kiểu ghi sau thắng, người khác thấy thay đổi khi tải lại trang.
+- Bản web: `html-to-anything host` phục vụ nhiều app theo tên miền và làm đúng hợp đồng nhà máy `bizcity_site_provisioning@1` (tạo, khoá, sao lưu, xoá, xuất dữ liệu). Cho người vận hành máy chủ: [docs/HOST.md](docs/HOST.md).
 - Luật cho AI agent: [SKILL.md](SKILL.md) (dán link là chạy, không hỏi "cài máy hay web").
 
 ```bash
 npm test                                           # máy chủ, lưu trữ, nhập link, promote
 npm i -D playwright-core && npm run test:browser   # Chrome / Edge: tải lại trang, hai người, React
+npm run test:browser:host                          # như trên, ở <tên>.localhost qua html-host
 ```
 
 Giấy phép MIT.

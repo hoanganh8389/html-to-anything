@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+The web version: `html-to-anything host`, the workshop of OpenVibe in the shared app factory (open-setup PHASE-005 W005-4, PHASE-004 W004-3).
+
+- One process serves many apps, one per host name (`<name>.bizcity.vn`), with exactly the page, sandbox and storage code of the local version. Anyone with the address may open an app; a thin bar says "Ứng dụng do người dùng tạo · Báo vi phạm".
+- Admin listener `/_sites/v1`: the contract `bizcity_site_provisioning@1` that Open Kế Toán speaks, so open-setup creates and runs apps the same way. Create from a link or from HTML (background job with steps), suspend / resume, checked backups, delete only when suspended with a fresh backup (soft, removed after 30 days), export, paging, `Idempotency-Key`, `capabilities: ["export"]` in `/health`.
+- Every hour: back up live apps, remove long-deleted ones, warn when the disk is below 20 % free.
+- Names that could pass for a sign-in or bank page are refused (`login`, `dang-nhap`, `admin`, `bizcity`, `ngan-hang`, `bank`).
+- For operators: [docs/HOST.md](docs/HOST.md).
+- Tests: 30 server tests (12 new, the contract end to end); browser check of html-host in Chrome and Edge at `<name>.localhost`: notes and React keep data, hostile page blocked, suspended app closed.
+
 ## 0.2.0 — 2026-12-11
 
 The page now runs the way the web version at `<name>.bizcity.vn` will (open-setup PHASE-004 W004-13):

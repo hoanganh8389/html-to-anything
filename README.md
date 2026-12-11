@@ -93,11 +93,13 @@ Run `npx @bizcity/html-to-anything promote <folder>`. It drafts the description 
 - Every request needs the app key. Coming from 127.0.0.1 is not proof of the owner, because tunnels arrive from there too.
 - The page runs sandboxed: the address shows a frame with no script of its own, and the artifact runs inside it in an opaque origin (no cookies, data only to its own server), the same as the web version at `<name>.bizcity.vn` will. Checked in Chrome and Edge with a hostile test page.
 - Limits: Node ≥ 22.13; the artifact can only send data to its own server (calls to outside APIs are blocked, as in Claude); `sessionStorage` lasts until reload; `indexedDB` is not available; `window.claude.complete` only works in Claude; shadcn/ui (`@/components/ui/...`) not supported yet; shared data is last write wins, and others see changes when the page loads.
+- The web version: `html-to-anything host` serves many apps by host name and speaks the app-factory contract `bizcity_site_provisioning@1` (create, suspend, back up, delete, export). For the people who run the server: [docs/HOST.md](docs/HOST.md).
 - Rules for AI agents: [SKILL.md](SKILL.md) (paste a link, it runs; never ask "local or web").
 
 ```bash
 npm test                                           # server, storage, link import, promote
 npm i -D playwright-core && npm run test:browser   # Chrome / Edge: reload, two people, React
+npm run test:browser:host                          # the same at <name>.localhost through html-host
 ```
 
 MIT License.
