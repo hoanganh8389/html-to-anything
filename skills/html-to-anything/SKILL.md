@@ -18,6 +18,8 @@ The people who use this are usually not technical. They paste a link and expect 
    | In an agent with a terminal (Claude Code, Cursor, Codex, Gemini CLI) | On the computer: run `npx @bizcity/html-to-anything <link>` (add `--lang vi` when the user writes Vietnamese). Then say: "It is open on your computer. To get an online address to send to friends, say: *put it on the web*." |
    | The user said "web", "online", "send to friends", "on my phone", "give me a link" (or "gửi bạn bè", "lên web", "mở trên điện thoại", "cho link") | Web, wherever you are: `publish_html`, or `npx @bizcity/html-to-anything <link> --web` once it exists. Until then, with a terminal: `--share`, and say the link works while the window stays open. |
 
+   Run it straight away. Do not open or read the page first: the command prints its title, and that is enough. Start it in the background, since it keeps running. Within a few seconds it prints a line with `http://127.0.0.1:…/?k=…`: give the user that address. A line starting with `✖` is an error already written for people: show it as it is.
+
 3. The only question allowed on the web path is signing in to bizcity.vn, and only when the user is not signed in. Show it as a button or link, not as a choice.
 4. When the user did choose web after a question, create the web version right away. Name it from the page title; personal data by default.
 
