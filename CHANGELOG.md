@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- html-host: the owner's own domains (bizcity-web workspace W05-4). `POST /sites/{id}/domains` adds an alias (`sotay.tranghana.vn` opens the app, `www.` too); `DELETE /sites/{id}/domains/{domain}` removes it. Errors `SITE_DOMAIN_INVALID` (our own roots), `SITE_DOMAIN_TAKEN`, `SITE_DOMAIN_UNKNOWN`, `SITE_DOMAIN_PRIMARY`. `capabilities` now `["export", "domains"]`; deleting a site drops its aliases.
+- html-host: `update` with no fields no longer writes broken SQL.
+
 ## 0.3.0 — 2026-12-11
 
 The web version: `html-to-anything host`, the workshop of OpenVibe in the shared app factory (open-setup PHASE-005 W005-4, PHASE-004 W004-3).

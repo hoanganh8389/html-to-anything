@@ -75,7 +75,7 @@ describe('html-host: admin contract', () => {
     const r = await admin('GET', '/health');
     assert.equal(r.status, 200);
     assert.equal(r.json.contract, 'bizcity_site_provisioning@1');
-    assert.deepEqual(r.json.capabilities, ['export']);
+    assert.deepEqual(r.json.capabilities, ['export', 'domains']);
     assert.ok('disk' in r.json);
   });
 
@@ -185,6 +185,43 @@ describe('html-host: admin contract', () => {
     assert.ok(site.purgeAfter > site.deletedAt);
     assert.ok(site.attention.includes('deleted'));
     assert.equal((await visit('vongdoi.bizcity.vn')).status, 404);
+  });
+
+  test("the owner's own domain: add as an extra door (www too), refuse ours / taken / primary, remove, freed on delete", async () => {
+    const { siteId } = await create('cuahang');
+    const other = await create('cuakhac');
+    const add = await admin('POST', `/sites/${siteId}/domains`, { body: { domain: 'WWW.TrangHana.vn', primary: false } });
+    assert.equal(add.status, 200, add.text);
+    assert.deepEqual(add.json.domains, [{ domain: 'cuahang.bizcity.vn', primary: true }, { domain: 'tranghana.vn', primary: false }]);
+    for (const host of ['tranghana.vn', 'www.tranghana.vn']) {
+      const v = await visit(host);
+      assert.equal(v.status, 200, host);
+      assert.match(v.text, /Ứng dụng do người dùng tạo/);
+    }
+    // the same again: fine (no second row)
+    assert.equal((await admin('POST', `/sites/${siteId}/domains`, { body: { domain: 'tranghana.vn' } })).json.domains.length, 2);
+    // another app cannot take it; names under our roots are not "own domains"; changing the primary is not here yet
+    assert.equal((await admin('POST', `/sites/${other.siteId}/domains`, { body: { domain: 'tranghana.vn' } })).json.error.code, 'SITE_DOMAIN_TAKEN');
+    assert.equal((await admin('POST', `/sites/${other.siteId}/domains`, { body: { domain: 'cuahang.bizcity.vn' } })).json.error.code, 'SITE_DOMAIN_INVALID');
+    assert.equal((await admin('POST', `/sites/${other.siteId}/domains`, { body: { domain: 'x.bizcity.vn' } })).json.error.code, 'SITE_DOMAIN_INVALID');
+    assert.equal((await admin('POST', `/sites/${other.siteId}/domains`, { body: { domain: 'no_dot' } })).json.error.code, 'SITE_DOMAIN_INVALID');
+    assert.equal((await admin('POST', `/sites/${siteId}/domains`, { body: { domain: 'moi.vn', primary: true } })).json.error.code, 'VALIDATION_FAILED');
+    assert.equal((await admin('POST', '/sites/khongco/domains', { body: { domain: 'a.vn' } })).status, 404);
+    // remove: not the primary, not someone else's
+    assert.equal((await admin('DELETE', `/sites/${siteId}/domains/cuahang.bizcity.vn`)).json.error.code, 'SITE_DOMAIN_PRIMARY');
+    assert.equal((await admin('DELETE', `/sites/${other.siteId}/domains/tranghana.vn`)).json.error.code, 'SITE_DOMAIN_UNKNOWN');
+    const rm = await admin('DELETE', `/sites/${siteId}/domains/tranghana.vn`);
+    assert.equal(rm.status, 200);
+    assert.equal(rm.json.domains.length, 1);
+    assert.equal((await visit('tranghana.vn')).status, 404);
+    // suspended: the extra door is closed too (423); deleted: the domain is free for another app
+    await admin('POST', `/sites/${siteId}/domains`, { body: { domain: 'tranghana.vn' } });
+    await waitJob((await admin('POST', `/sites/${siteId}/suspend`)).json.jobId);
+    assert.equal((await visit('tranghana.vn')).status, 423);
+    await waitJob((await admin('POST', `/sites/${siteId}/backups`)).json.jobId);
+    await waitJob((await admin('DELETE', `/sites/${siteId}`)).json.jobId);
+    assert.equal((await admin('POST', `/sites/${other.siteId}/domains`, { body: { domain: 'tranghana.vn' } })).status, 200);
+    assert.equal((await visit('tranghana.vn')).status, 200);
   });
 
   test('resume brings a suspended app back', async () => {

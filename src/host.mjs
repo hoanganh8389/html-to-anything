@@ -22,8 +22,9 @@ import { loadLink, SourceError, stripClaudeRuntime, titleOf } from './source.mjs
 import { LIMITS, openStore, StoreError } from './store.mjs';
 
 export const CONTRACT = 'bizcity_site_provisioning@1';
-/** Optional commands this workshop has (open-setup PHASE-005 §3). No owner password, no licence, no restore yet. */
-export const CAPABILITIES = ['export'];
+/** Optional commands this workshop has (open-setup PHASE-005 §3). No owner password, no licence, no restore yet.
+ *  domains: the owner's own domain (tranghana.vn) as an extra door to an app (bizcity-web PHASE-05 W05-4). */
+export const CAPABILITIES = ['export', 'domains'];
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 const SLUG_RE = /^[a-z][a-z0-9-]{2,29}$/;
@@ -50,6 +51,8 @@ const MESSAGES = {
   SITE_SLUG_TAKEN: 'Tên này đã có người dùng.',
   SITE_DOMAIN_TAKEN: 'Tên miền này đã có người dùng.',
   SITE_NOT_FOUND: 'Không có ứng dụng này.',
+  SITE_DOMAIN_UNKNOWN: 'Ứng dụng không có tên miền này.',
+  SITE_DOMAIN_PRIMARY: 'Không bỏ được tên miền chính của ứng dụng.',
   JOB_NOT_FOUND: 'Không có việc này.',
   SITE_BUSY: 'Ứng dụng đang có một việc khác chạy. Thử lại sau ít phút.',
   SITE_STATE_INVALID: 'Ứng dụng không ở trạng thái cho phép lệnh này.',
@@ -63,7 +66,7 @@ const MESSAGES = {
 };
 const HTTP = {
   PROVISION_KEY_INVALID: 401, IDEMPOTENCY_KEY_REQUIRED: 400, VALIDATION_FAILED: 400, SITE_SLUG_INVALID: 400, SITE_DOMAIN_INVALID: 400,
-  CURSOR_INVALID: 400, BAD_JSON: 400, SITE_NOT_FOUND: 404, JOB_NOT_FOUND: 404, NOT_FOUND: 404, SITE_SLUG_TAKEN: 409, SITE_DOMAIN_TAKEN: 409,
+  CURSOR_INVALID: 400, BAD_JSON: 400, SITE_NOT_FOUND: 404, SITE_DOMAIN_UNKNOWN: 404, JOB_NOT_FOUND: 404, NOT_FOUND: 404, SITE_SLUG_TAKEN: 409, SITE_DOMAIN_TAKEN: 409, SITE_DOMAIN_PRIMARY: 409,
   SITE_BUSY: 409, SITE_STATE_INVALID: 409, SITE_NOT_SUSPENDED: 409, SITE_BACKUP_REQUIRED: 409, IDEMPOTENCY_KEY_REUSED: 422, TOO_LARGE: 413,
 };
 
@@ -110,6 +113,10 @@ function openRegister(file) {
       reason TEXT NOT NULL, verified INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS backups_site ON backups(site_id, created_at);
+    CREATE TABLE IF NOT EXISTS site_domains (
+      domain TEXT PRIMARY KEY, site_id TEXT NOT NULL, created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS site_domains_site ON site_domains(site_id);
   `);
   return db;
 }
@@ -146,6 +153,12 @@ export async function startHost(opts) {
   const q = {
     site: db.prepare('SELECT * FROM sites WHERE site_id = ?'),
     byDomain: db.prepare("SELECT * FROM sites WHERE domain = ? AND status IN ('active', 'suspended')"),
+    byAlias: db.prepare("SELECT s.* FROM site_domains d JOIN sites s ON s.site_id = d.site_id WHERE d.domain = ? AND s.status IN ('active', 'suspended')"),
+    aliases: db.prepare('SELECT domain FROM site_domains WHERE site_id = ? ORDER BY created_at, domain'),
+    aliasOwner: db.prepare('SELECT site_id FROM site_domains WHERE domain = ?'),
+    insertAlias: db.prepare('INSERT INTO site_domains (domain, site_id, created_at) VALUES (?, ?, ?)'),
+    dropAlias: db.prepare('DELETE FROM site_domains WHERE domain = ? AND site_id = ?'),
+    dropAliases: db.prepare('DELETE FROM site_domains WHERE site_id = ?'),
     slugTaken: db.prepare("SELECT 1 FROM sites WHERE slug = ? AND status != 'deleted'"),
     domainTaken: db.prepare("SELECT 1 FROM sites WHERE domain = ? AND status != 'deleted'"),
     insertSite: db.prepare(`INSERT INTO sites (site_id, slug, domain, display_name, status, kind, data_mode, secret, source, owner_email, external_ref, created_at, updated_at)
@@ -167,7 +180,7 @@ export async function startHost(opts) {
   };
   const update = (id, fields) => {
     const cols = Object.keys(fields);
-    db.prepare(`UPDATE sites SET ${cols.map((c) => `${c} = ?`).join(', ')}, updated_at = ? WHERE site_id = ?`).run(...cols.map((c) => fields[c]), now(), id);
+    db.prepare(`UPDATE sites SET ${[...cols.map((c) => `${c} = ?`), 'updated_at = ?'].join(', ')} WHERE site_id = ?`).run(...cols.map((c) => fields[c]), now(), id);
   };
 
   // A server restarted in the middle of a job: the job is gone (contract: JOB_INTERRUPTED).
@@ -198,7 +211,8 @@ export async function startHost(opts) {
 
   async function handlePublic(req, res) {
     const host = String(req.headers.host ?? '').toLowerCase().replace(/:\d+$/, '');
-    const site = DOMAIN_RE.test(host) ? q.byDomain.get(host) : undefined;
+    const name = host.replace(/^www\./, '');
+    const site = DOMAIN_RE.test(host) ? q.byDomain.get(host) ?? q.byAlias.get(name) : undefined;
     const isApi = String(req.url).startsWith('/__h2a/');
     if (!site) {
       return isApi ? send(res, 404, { error: 'SITE_NOT_FOUND', message: MESSAGES.SITE_NOT_FOUND })
@@ -284,7 +298,7 @@ export async function startHost(opts) {
     const dataFile = join(appDir(s.site_id), 'data.db');
     return {
       siteId: s.site_id, slug: s.slug, displayName: s.display_name, status: s.status,
-      domains: [{ domain: s.domain, primary: true }], url: `https://${s.domain}`,
+      domains: [{ domain: s.domain, primary: true }, ...q.aliases.all(s.site_id).map((d) => ({ domain: d.domain, primary: false }))], url: `https://${s.domain}`,
       appVersion: VERSION, kind: s.kind, data: s.data_mode, source: s.source,
       dbSizeBytes: s.status !== 'deleted' && existsSync(dataFile) ? statSync(dataFile).size : null,
       lastBackupAt: s.last_backup_at, backupAgeHours, lastUsedAt: s.last_used_at,
@@ -368,6 +382,30 @@ export async function startHost(opts) {
     runJob(jobId, (step) => work(s, step));
     return { status: 202, body: { jobId } };
   }
+  /** The owner's own domain as an extra door. Not under our roots (those are names we hand out), not used by any app. */
+  function addDomain(id, body) {
+    const s = needSite(id);
+    if (!['active', 'suspended'].includes(s.status)) throw new HostError('SITE_STATE_INVALID');
+    if (body?.primary === true) throw new HostError('VALIDATION_FAILED', 'Chưa đổi được tên miền chính; chỉ thêm tên miền phụ (primary: false).');
+    const domain = typeof body?.domain === 'string' ? body.domain.trim().toLowerCase().replace(/^www\./, '').replace(/\.$/, '') : '';
+    if (!DOMAIN_RE.test(domain) || roots.some((r) => domain === r || domain.endsWith(`.${r}`))) throw new HostError('SITE_DOMAIN_INVALID');
+    const owner = q.aliasOwner.get(domain);
+    if (owner?.site_id === id) return { status: 200, body: siteOut(s) };
+    if (owner || q.domainTaken.get(domain)) throw new HostError('SITE_DOMAIN_TAKEN');
+    q.insertAlias.run(domain, id, now());
+    update(id, {});
+    return { status: 200, body: siteOut(needSite(id)) };
+  }
+  function removeDomain(id, domain) {
+    const s = needSite(id);
+    const d = String(domain).toLowerCase().replace(/^www\./, '');
+    if (d === s.domain) throw new HostError('SITE_DOMAIN_PRIMARY');
+    if (q.aliasOwner.get(d)?.site_id !== id) throw new HostError('SITE_DOMAIN_UNKNOWN');
+    q.dropAlias.run(d, id);
+    update(id, {});
+    return { status: 200, body: siteOut(needSite(id)) };
+  }
+
   const commands = {
     suspend: (id, body) => lifecycle(id, 'suspend', (s) => { if (s.status !== 'active') throw new HostError('SITE_STATE_INVALID'); }, ['suspend'], (s, step) => {
       step('suspend');
@@ -390,6 +428,7 @@ export async function startHost(opts) {
     }, ['delete'], (s, step) => {
       step('delete');
       closeApp(id);
+      q.dropAliases.run(id); // the owner's domains are free again
       update(id, { status: 'deleted', deleted_at: now(), purge_after: new Date(Date.now() + PURGE_AFTER).toISOString() });
     }),
   };
@@ -495,6 +534,8 @@ export async function startHost(opts) {
       else if (m === 'POST' && parts[0] === 'sites' && parts.length === 3 && parts[2] === 'resume') out = commands.resume(parts[1]);
       else if (m === 'POST' && parts[0] === 'sites' && parts.length === 3 && parts[2] === 'backups') out = commands.backup(parts[1]);
       else if (m === 'DELETE' && parts[0] === 'sites' && parts.length === 2) out = commands.delete(parts[1]);
+      else if (m === 'POST' && parts[0] === 'sites' && parts.length === 3 && parts[2] === 'domains') out = addDomain(parts[1], body);
+      else if (m === 'DELETE' && parts[0] === 'sites' && parts.length === 4 && parts[2] === 'domains') out = removeDomain(parts[1], parts[3]);
       else throw new HostError('NOT_FOUND');
       q.insertIdem.run(idemKey, requestHash, JSON.stringify(out), now());
       return send(res, out.status, out.body);
