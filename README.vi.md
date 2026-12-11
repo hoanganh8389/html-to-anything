@@ -26,7 +26,7 @@ Bạn chỉ cần dán link. Không phải chọn gì, không phải trả lời
 Dán dòng dưới, thay `<link>` bằng link artifact của bạn, rồi bấm Enter:
 
 ```
-npx html-to-anything <link>
+npx @bizcity/html-to-anything <link>
 ```
 
 Trình duyệt tự mở trang của bạn. Xong. Muốn dùng tiếp lần sau, chạy lại đúng dòng đó.
@@ -34,7 +34,7 @@ Trình duyệt tự mở trang của bạn. Xong. Muốn dùng tiếp lần sau,
 **Gửi cho bạn bè:** thêm `--share` vào cuối dòng, rồi chép link hiện ra và gửi đi. Link dùng được khi cửa sổ lệnh còn mở.
 
 ```
-npx html-to-anything <link> --share
+npx @bizcity/html-to-anything <link> --share
 ```
 
 ### Hoặc nhờ Claude làm giúp
@@ -43,7 +43,7 @@ Nếu bạn dùng Claude Code (hoặc Cursor, Codex), dùng lời nhắc dưới
 
 ```text
 Chạy giúp tôi trang này để nó nhớ những gì tôi nhập: <link>
-Dùng npx html-to-anything. Đừng hỏi lại tôi.
+Dùng npx @bizcity/html-to-anything. Đừng hỏi lại tôi.
 ```
 
 ### Trên web, ở `<tên>.bizcity.vn` (sắp có)
@@ -71,7 +71,7 @@ Mỗi link có một mã riêng ở cuối (`?k=…`). Thiếu mã, trang chỉ 
 Không nên. Link tạm đi qua một dịch vụ trung gian. Dữ liệu nhạy cảm thì dùng trên máy của bạn, hoặc chờ bản web ở bizcity.vn.
 
 **Trang lớn dần thành phần mềm quản lý thật thì sao?**
-Chạy `npx html-to-anything promote <tên-thư-mục>`. Lệnh này viết sẵn bản mô tả công việc để [Clone Everything](https://github.com/hoanganh8389/clone-everything) dựng thành phần mềm đầy đủ trên [OpenSilk](https://github.com/hoanganh8389/open-silk), có đăng nhập, phân quyền, báo cáo.
+Chạy `npx @bizcity/html-to-anything promote <tên-thư-mục>`. Lệnh này viết sẵn bản mô tả công việc để [Clone Everything](https://github.com/hoanganh8389/clone-everything) dựng thành phần mềm đầy đủ trên [OpenSilk](https://github.com/hoanganh8389/open-silk), có đăng nhập, phân quyền, báo cáo.
 
 ## Cho người làm kỹ thuật
 

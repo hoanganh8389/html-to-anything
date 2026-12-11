@@ -16,9 +16,9 @@ const T = {
     usage: `html-to-anything ${VERSION} — run a Claude artifact as a web app with its own data.
 
 Usage:
-  npx html-to-anything <artifact> [options]     run it (one command)
-  npx html-to-anything export <app-folder>      all saved data as JSON
-  npx html-to-anything promote <app-folder>     draft business-doc.md for Clone Everything
+  npx @bizcity/html-to-anything <artifact> [options]     run it (one command)
+  npx @bizcity/html-to-anything export <app-folder>      all saved data as JSON
+  npx @bizcity/html-to-anything promote <app-folder>     draft business-doc.md for Clone Everything
 
 <artifact> is a .html / .jsx file, a public claude.ai artifact link, or an app folder made earlier.
 
@@ -52,9 +52,9 @@ Options:
     usage: `html-to-anything ${VERSION} — chạy artifact của Claude thành web app có dữ liệu riêng.
 
 Cách dùng:
-  npx html-to-anything <artifact> [tuỳ chọn]    chạy (một lệnh)
-  npx html-to-anything export <thư-mục-app>     xuất toàn bộ dữ liệu ra JSON
-  npx html-to-anything promote <thư-mục-app>    soạn business-doc.md cho Clone Everything
+  npx @bizcity/html-to-anything <artifact> [tuỳ chọn]    chạy (một lệnh)
+  npx @bizcity/html-to-anything export <thư-mục-app>     xuất toàn bộ dữ liệu ra JSON
+  npx @bizcity/html-to-anything promote <thư-mục-app>    soạn business-doc.md cho Clone Everything
 
 <artifact> là file .html / .jsx, link artifact công khai trên claude.ai, hoặc thư mục app đã tạo trước đó.
 

@@ -26,7 +26,7 @@ You only paste the link. No choices to make, no questions to answer.
 Paste this line, put your artifact's link in place of `<link>`, and press Enter:
 
 ```
-npx html-to-anything <link>
+npx @bizcity/html-to-anything <link>
 ```
 
 Your page opens in the browser. Done. Next time, run the same line again.
@@ -34,7 +34,7 @@ Your page opens in the browser. Done. Next time, run the same line again.
 **Send it to friends:** add `--share` at the end, then copy the link it shows and send it. The link works while the command window stays open.
 
 ```
-npx html-to-anything <link> --share
+npx @bizcity/html-to-anything <link> --share
 ```
 
 ### Or ask Claude to do it
@@ -43,7 +43,7 @@ If you use Claude Code (or Cursor, Codex), try this prompt: paste it, put your l
 
 ```text
 Run this page for me so it remembers what I type: <link>
-Use npx html-to-anything. Do not ask me questions.
+Use npx @bizcity/html-to-anything. Do not ask me questions.
 ```
 
 ### On the web, at `<name>.bizcity.vn` (coming)
@@ -71,7 +71,7 @@ Every link ends with its own code (`?k=…`). Without it, the page only says "As
 No. The temporary link passes through an outside service. Keep sensitive data on your computer, or wait for the web version at bizcity.vn.
 
 **My page is turning into real business software. Now what?**
-Run `npx html-to-anything promote <folder>`. It drafts the description that [Clone Everything](https://github.com/hoanganh8389/clone-everything) uses to build full software on [OpenSilk](https://github.com/hoanganh8389/open-silk), with sign-in, roles and reports.
+Run `npx @bizcity/html-to-anything promote <folder>`. It drafts the description that [Clone Everything](https://github.com/hoanganh8389/clone-everything) uses to build full software on [OpenSilk](https://github.com/hoanganh8389/open-silk), with sign-in, roles and reports.
 
 ## For technical people
 

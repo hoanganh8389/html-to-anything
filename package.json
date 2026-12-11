@@ -1,5 +1,5 @@
 {
-  "name": "html-to-anything",
+  "name": "@bizcity/html-to-anything",
   "version": "0.1.0",
   "description": "Run a Claude artifact as a real web app with one command: its own address, data that stays, a link to share with friends. Then grow it into a business application on OpenSilk with Clone Everything.",
   "type": "module",
@@ -42,5 +42,13 @@
   },
   "devDependencies": {
     "playwright-core": "^1.57.0"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/hoanganh8389/html-to-anything#readme",
+  "bugs": {
+    "url": "https://github.com/hoanganh8389/html-to-anything/issues"
+  },
+  "author": "Johnny Chu (Chu Hoàng Anh) <hoanganh.itm@gmail.com>"
 }

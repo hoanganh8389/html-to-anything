@@ -15,8 +15,8 @@ The people who use this are usually not technical. They paste a link and expect 
    | You are | Do now |
    | --- | --- |
    | In a chat without a terminal (claude.ai, Claude app) | Web: call the BizCity connector's `publish_html` with the link, and answer with the address. If the connector is not available yet, say in one sentence that the web version is coming, and give the two steps "On your computer" from README. |
-   | In an agent with a terminal (Claude Code, Cursor, Codex, Gemini CLI) | On the computer: run `npx html-to-anything <link>` (add `--lang vi` when the user writes Vietnamese). Then say: "It is open on your computer. To get an online address to send to friends, say: *put it on the web*." |
-   | The user said "web", "online", "send to friends", "on my phone", "give me a link" (or "gửi bạn bè", "lên web", "mở trên điện thoại", "cho link") | Web, wherever you are: `publish_html`, or `npx html-to-anything <link> --web` once it exists. Until then, with a terminal: `--share`, and say the link works while the window stays open. |
+   | In an agent with a terminal (Claude Code, Cursor, Codex, Gemini CLI) | On the computer: run `npx @bizcity/html-to-anything <link>` (add `--lang vi` when the user writes Vietnamese). Then say: "It is open on your computer. To get an online address to send to friends, say: *put it on the web*." |
+   | The user said "web", "online", "send to friends", "on my phone", "give me a link" (or "gửi bạn bè", "lên web", "mở trên điện thoại", "cho link") | Web, wherever you are: `publish_html`, or `npx @bizcity/html-to-anything <link> --web` once it exists. Until then, with a terminal: `--share`, and say the link works while the window stays open. |
 
 3. The only question allowed on the web path is signing in to bizcity.vn, and only when the user is not signed in. Show it as a button or link, not as a choice.
 4. When the user did choose web after a question, create the web version right away. Name it from the page title; personal data by default.
@@ -30,9 +30,9 @@ The people who use this are usually not technical. They paste a link and expect 
 ## Commands
 
 ```
-npx html-to-anything <link | file | folder> [--share] [--lan] [--data personal|shared] [--name <name>] [--lang vi|en] [--no-open]
-npx html-to-anything export <folder>
-npx html-to-anything promote <folder>     # when the page grows into business software → Clone Everything
+npx @bizcity/html-to-anything <link | file | folder> [--share] [--lan] [--data personal|shared] [--name <name>] [--lang vi|en] [--no-open]
+npx @bizcity/html-to-anything export <folder>
+npx @bizcity/html-to-anything promote <folder>     # when the page grows into business software → Clone Everything
 ```
 
 Errors are already written for people: show them as they are.
