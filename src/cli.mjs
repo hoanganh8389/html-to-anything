@@ -9,6 +9,7 @@ import { startHost } from './host.mjs';
 import { startServer } from './server.mjs';
 import { openTunnel } from './share.mjs';
 import { openStore } from './store.mjs';
+import { MESSAGES as WEB, publishWeb } from './web.mjs';
 
 const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -25,6 +26,7 @@ Usage:
 <artifact> is a .html / .jsx file, a public claude.ai artifact link, or an app folder made earlier.
 
 Options:
+  --web              put it on the web at <name>.bizcity.vn (sign in to bizcity.vn once)
   --share            public https link for friends (temporary, while this runs)
   --lan              let devices on the same Wi-Fi open it
   --data <mode>      personal (default): each visitor has their own data
@@ -62,6 +64,7 @@ Cách dùng:
 <artifact> là file .html / .jsx, link artifact công khai trên claude.ai, hoặc thư mục app đã tạo trước đó.
 
 Tuỳ chọn:
+  --web              đưa lên web ở <tên>.bizcity.vn (đăng nhập bizcity.vn một lần)
   --share            link https công khai gửi bạn bè (tạm thời, khi lệnh còn chạy)
   --lan              cho máy khác cùng Wi-Fi mở được
   --data <chế độ>    personal (mặc định): mỗi người có dữ liệu riêng
@@ -132,7 +135,7 @@ export async function main(argv) {
     args = parseArgs({
       args: argv, allowPositionals: true,
       options: {
-        share: { type: 'boolean' }, lan: { type: 'boolean' }, data: { type: 'string' }, name: { type: 'string' },
+        share: { type: 'boolean' }, web: { type: 'boolean' }, lan: { type: 'boolean' }, data: { type: 'string' }, name: { type: 'string' },
         port: { type: 'string' }, 'no-open': { type: 'boolean' }, lang: { type: 'string' }, out: { type: 'string' },
         root: { type: 'string' }, 'admin-port': { type: 'string' }, bind: { type: 'string' }, domains: { type: 'string' }, 'report-url': { type: 'string' },
         help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' },
@@ -190,6 +193,14 @@ export async function main(argv) {
       const file = o.out ?? join(dir, 'business-doc.md');
       writeFileSync(file, businessDoc(dir, meta));
       console.log(t.promoted(relative(process.cwd(), file) || file));
+      return 0;
+    }
+
+    if (o.web) {
+      const w = WEB[lang];
+      const r = await publishWeb(cmd, { name: o.name, data: o.data }, { t: w, open: o['no-open'] ? null : openBrowser });
+      console.log(w.done(r.url));
+      console.log(w.manage(r.workspace));
       return 0;
     }
 

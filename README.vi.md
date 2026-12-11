@@ -48,7 +48,7 @@ Dùng npx @bizcity/html-to-anything. Đừng hỏi lại tôi.
 
 ### Trên web, ở `<tên>.bizcity.vn` (sắp có)
 
-Dán link vào Claude hoặc vào bizcity.vn, nhận lại một địa chỉ như `https://bangdiem.bizcity.vn`. Địa chỉ này mở được trên điện thoại, máy tính, gửi cho ai cũng được, và không cần để máy bạn bật. Đang chuẩn bị.
+Dán link vào Claude hoặc vào bizcity.vn, nhận lại một địa chỉ như `https://bangdiem.bizcity.vn`. Địa chỉ này mở được trên điện thoại, máy tính, gửi cho ai cũng được, và không cần để máy bạn bật. Đang chuẩn bị: ở cửa sổ lệnh sẽ là `npx @bizcity/html-to-anything <link> --web` (đăng nhập bizcity.vn một lần trên trình duyệt), ở claude.ai là connector BizCity.
 
 ## Câu hỏi thường gặp
 
