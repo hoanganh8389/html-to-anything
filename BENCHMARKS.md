@@ -18,7 +18,9 @@ Includes Node start, downloading the artifact from claude.ai, creating the app f
 | Chrome: an HTML artifact keeps personal notes across a reload; a shared board reaches a second person; the second person does not see the first person's notes | pass |
 | Chrome: a React artifact (`.jsx`) compiles in the browser and its count survives closing the page | pass |
 | Chrome: the real claude.ai scoring sheet keeps its `localStorage` key across a reload | pass |
+| 0.2.0, Chrome and Edge: all of the above inside the sandboxed frame | pass |
+| 0.2.0, Chrome and Edge: a hostile page, framed and opened directly, cannot set or read cookies, send data to another server, or replace the frame | pass (blocked) |
 
-Not measured yet: `--share` through a real tunnel, `--lan` from a second device, many visitors at once.
+Not measured yet: Safari and Firefox (no such browser on this machine), `--share` through a real tunnel, `--lan` from a second device, many visitors at once.
 
 Reproduce: `npm test`, then `npm i -D playwright-core && node tests/browser/e2e.mjs <your artifact link>`.

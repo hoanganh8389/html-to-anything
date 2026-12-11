@@ -91,7 +91,8 @@ Chạy `npx @bizcity/html-to-anything promote <tên-thư-mục>`. Lệnh này vi
 - Artifact không bị sửa. Một shim được chèn ngay sau `<head>`, đưa `localStorage` và `window.storage` của Claude (riêng / chung) về máy chủ. Mọi dữ liệu nằm trong `data.db`, là SQLite có sẵn trong Node. Hợp đồng lưu trữ là `html_app_storage@1` (open-setup PHASE-004 §3.2), dùng chung cho bản trên máy và bản web.
 - Artifact React được biên dịch ngay trong trình duyệt: React 18, Tailwind, lucide-react, recharts, lodash, d3, papaparse, mathjs, three, chart.js, xlsx.
 - Mọi lời gọi đều cần khoá của app. Đến từ 127.0.0.1 không được coi là chủ, vì đường hầm cũng tới từ đó.
-- Giới hạn: Node ≥ 22.13; `window.claude.complete` chỉ chạy trong Claude; chưa hỗ trợ shadcn/ui (`@/components/ui/...`); dữ liệu chung theo kiểu ghi sau thắng, người khác thấy thay đổi khi tải lại trang.
+- Trang chạy trong vùng cách ly: địa chỉ mở ra là một khung không có script nào của khách, artifact chạy bên trong ở "gốc rỗng" (không có cookie, chỉ gửi dữ liệu về máy chủ của chính nó), giống hệt bản web ở `<tên>.bizcity.vn` sau này. Đã thử trên Chrome và Edge với một trang cố tình phá.
+- Giới hạn: Node ≥ 22.13; artifact chỉ gửi dữ liệu về máy chủ của chính nó (gọi API bên ngoài bị chặn, như trong Claude); `sessionStorage` mất khi tải lại trang; không có `indexedDB`; `window.claude.complete` chỉ chạy trong Claude; chưa hỗ trợ shadcn/ui (`@/components/ui/...`); dữ liệu chung theo kiểu ghi sau thắng, người khác thấy thay đổi khi tải lại trang.
 - Luật cho AI agent: [SKILL.md](SKILL.md) (dán link là chạy, không hỏi "cài máy hay web").
 
 ```bash

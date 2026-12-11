@@ -91,7 +91,8 @@ Run `npx @bizcity/html-to-anything promote <folder>`. It drafts the description 
 - The artifact is not rewritten. A shim injected right after `<head>` moves `localStorage` and Claude's `window.storage` (personal / shared) to the server. Everything is in `data.db`, the SQLite built into Node. The storage contract is `html_app_storage@1` (open-setup PHASE-004 §3.2), shared by the local and the web version.
 - React artifacts are compiled in the browser: React 18, Tailwind, lucide-react, recharts, lodash, d3, papaparse, mathjs, three, chart.js, xlsx.
 - Every request needs the app key. Coming from 127.0.0.1 is not proof of the owner, because tunnels arrive from there too.
-- Limits: Node ≥ 22.13; `window.claude.complete` only works in Claude; shadcn/ui (`@/components/ui/...`) not supported yet; shared data is last write wins, and others see changes when the page loads.
+- The page runs sandboxed: the address shows a frame with no script of its own, and the artifact runs inside it in an opaque origin (no cookies, data only to its own server), the same as the web version at `<name>.bizcity.vn` will. Checked in Chrome and Edge with a hostile test page.
+- Limits: Node ≥ 22.13; the artifact can only send data to its own server (calls to outside APIs are blocked, as in Claude); `sessionStorage` lasts until reload; `indexedDB` is not available; `window.claude.complete` only works in Claude; shadcn/ui (`@/components/ui/...`) not supported yet; shared data is last write wins, and others see changes when the page loads.
 - Rules for AI agents: [SKILL.md](SKILL.md) (paste a link, it runs; never ask "local or web").
 
 ```bash

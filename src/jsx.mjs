@@ -1,3 +1,5 @@
+import { inlineJson } from './inline.mjs';
+
 // A React artifact (.jsx / .tsx) runs the way it runs in Claude: React 18, Tailwind, and the libraries
 // Claude artifacts may import, loaded from a CDN and compiled in the browser. Nothing to install.
 const REACT = 'react@18.3.1';
@@ -23,7 +25,7 @@ export const IMPORT_MAP = {
   },
 };
 
-export function jsxPage(title) {
+export function jsxPage(title, source) {
   const t = String(title).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   return `<!DOCTYPE html>
 <html>
@@ -40,7 +42,7 @@ export function jsxPage(title) {
 <script type="module">
 const fail = (msg) => { document.getElementById('root').innerHTML = '<pre style="white-space:pre-wrap;color:#b42318;padding:16px;font:14px ui-monospace,monospace"></pre>'; document.querySelector('#root pre').textContent = msg; };
 try {
-  const src = await (await fetch('./app.jsx', { credentials: 'same-origin' })).text();
+  const src = ${inlineJson(String(source))};
   if (/from\\s+['"]@\\/components\\//.test(src)) {
     fail('This artifact uses shadcn/ui components (@/components/...), which html-to-anything does not provide yet. Ask Claude to rewrite it without them, or as a single HTML page.');
   } else {

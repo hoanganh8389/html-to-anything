@@ -1,28 +1,42 @@
-/* html-to-anything browser shim — runs before the artifact's own scripts.
- * localStorage  → kept on the server (data.db), loaded into the page before it starts, so reads stay synchronous.
- * window.storage → Claude's artifact storage API (get / set / delete / list, personal or shared), served by the same server.
+/* html-to-anything browser shim — runs before the artifact's own scripts (storage contract html_app_storage@1).
+ * localStorage   → kept on the server (data.db), loaded into the page before it starts, so reads stay synchronous.
+ * window.storage → Claude's artifact storage API (get / set / delete / list, personal or shared), same server.
+ * The page runs sandboxed (opaque origin): no cookies. Every call carries the visitor token as ?t=…, and is a
+ * "simple" request (GET, or POST text/plain) so the browser sends no preflight.
+ * sessionStorage and document.cookie throw in an opaque origin: they are replaced by harmless in-memory versions.
  * window.claude.complete → not available outside Claude; fails with a clear message.
  */
 (function () {
   'use strict';
   var S = window.__H2A__ || {};
   var API = S.api || '/__h2a';
+  var TOKEN = S.token || '';
   var local = new Map(Object.entries(S.local || {}));
   var pending = [];
   var timer = null;
 
+  function url(path) {
+    if (!TOKEN) return API + path;
+    return API + path + (path.indexOf('?') < 0 ? '?' : '&') + 't=' + encodeURIComponent(TOKEN);
+  }
+  function request(method, path, body, keepalive) {
+    return fetch(url(path), {
+      method: method, credentials: TOKEN ? 'omit' : 'same-origin', keepalive: !!keepalive,
+      headers: body ? { 'content-type': 'text/plain;charset=UTF-8' } : undefined, body: body,
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+
   function post(ops, beacon) {
     var body = JSON.stringify({ ops: ops });
     if (beacon && navigator.sendBeacon && body.length < 60000) {
-      if (navigator.sendBeacon(API + '/kv', new Blob([body], { type: 'application/json' }))) return Promise.resolve();
+      if (navigator.sendBeacon(url('/kv'), new Blob([body], { type: 'text/plain;charset=UTF-8' }))) return Promise.resolve();
     }
-    return fetch(API + '/kv', {
-      method: 'POST', credentials: 'same-origin', keepalive: body.length < 60000,
-      headers: { 'content-type': 'application/json' }, body: body,
-    }).then(function (r) {
-      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (e) { throw new Error(e.message || ('HTTP ' + r.status)); });
-      return r.json();
-    });
+    return request('POST', '/kv', body, body.length < 60000);
   }
 
   var chain = Promise.resolve();
@@ -55,49 +69,63 @@
     } catch (_) { /* no body yet */ }
   }
 
-  // ---- localStorage -------------------------------------------------------
-  var api = {
-    getItem: function (k) { k = String(k); return local.has(k) ? local.get(k) : null; },
-    setItem: function (k, v) { k = String(k); v = String(v); local.set(k, v); queue({ area: 'local', op: 'set', key: k, value: v }); },
-    removeItem: function (k) { k = String(k); if (local.delete(k)) queue({ area: 'local', op: 'delete', key: k }); },
-    clear: function () { local.clear(); queue({ area: 'local', op: 'clear' }); },
-    key: function (i) { var ks = Array.from(local.keys()); return i >= 0 && i < ks.length ? ks[i] : null; },
-  };
-  // Like the real Storage: methods are not enumerable, so Object.keys(localStorage) lists only stored keys.
-  Object.keys(api).forEach(function (k) { Object.defineProperty(api, k, { enumerable: false }); });
-  Object.defineProperty(api, 'length', { get: function () { return local.size; }, enumerable: false, configurable: true });
-  var storageProxy = new Proxy(api, {
-    get: function (t, p) {
-      if (p in t) return t[p];
-      return typeof p === 'string' && local.has(p) ? local.get(p) : undefined;
-    },
-    set: function (t, p, v) { api.setItem(p, v); return true; },
-    deleteProperty: function (t, p) { api.removeItem(p); return true; },
-    has: function (t, p) { return p in t || local.has(p); },
-    ownKeys: function () {
-      var own = Reflect.ownKeys(api);
-      return Array.from(local.keys()).filter(function (k) { return own.indexOf(k) < 0; }).concat(own);
-    },
-    getOwnPropertyDescriptor: function (t, p) {
-      if (Object.prototype.hasOwnProperty.call(t, p)) return Object.getOwnPropertyDescriptor(t, p);
-      if (local.has(p)) return { value: local.get(p), enumerable: true, configurable: true, writable: true };
-      return undefined;
-    },
-  });
-  try { Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return storageProxy; } }); }
-  catch (e) { console.warn('[html-to-anything] localStorage could not be replaced; data stays in this browser only.', e); }
-
-  // ---- window.storage (Claude artifact storage API) -------------------------
-  function call(method, path, body) {
-    return flush(false).then(function () {
-      return fetch(API + path, {
-        method: method, credentials: 'same-origin',
-        headers: body ? { 'content-type': 'application/json' } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-      });
-    }).then(function (r) {
-      return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status)); return j; });
+  /** A Storage look-alike over a Map; onChange(op) is told about every write. */
+  function makeStorage(map, onChange) {
+    var api = {
+      getItem: function (k) { k = String(k); return map.has(k) ? map.get(k) : null; },
+      setItem: function (k, v) { k = String(k); v = String(v); map.set(k, v); onChange({ op: 'set', key: k, value: v }); },
+      removeItem: function (k) { k = String(k); if (map.delete(k)) onChange({ op: 'delete', key: k }); },
+      clear: function () { map.clear(); onChange({ op: 'clear' }); },
+      key: function (i) { var ks = Array.from(map.keys()); return i >= 0 && i < ks.length ? ks[i] : null; },
+    };
+    // Like the real Storage: methods are not enumerable, so Object.keys(storage) lists only stored keys.
+    Object.keys(api).forEach(function (k) { Object.defineProperty(api, k, { enumerable: false }); });
+    Object.defineProperty(api, 'length', { get: function () { return map.size; }, enumerable: false, configurable: true });
+    return new Proxy(api, {
+      get: function (t, p) {
+        if (p in t) return t[p];
+        return typeof p === 'string' && map.has(p) ? map.get(p) : undefined;
+      },
+      set: function (t, p, v) { api.setItem(p, v); return true; },
+      deleteProperty: function (t, p) { api.removeItem(p); return true; },
+      has: function (t, p) { return p in t || map.has(p); },
+      ownKeys: function () {
+        var own = Reflect.ownKeys(api);
+        return Array.from(map.keys()).filter(function (k) { return own.indexOf(k) < 0; }).concat(own);
+      },
+      getOwnPropertyDescriptor: function (t, p) {
+        if (Object.prototype.hasOwnProperty.call(t, p)) return Object.getOwnPropertyDescriptor(t, p);
+        if (map.has(p)) return { value: map.get(p), enumerable: true, configurable: true, writable: true };
+        return undefined;
+      },
     });
+  }
+  function define(target, name, getter) {
+    try { Object.defineProperty(target, name, { configurable: true, get: getter }); return true; }
+    catch (e) { return false; }
+  }
+  function throws(fn) { try { fn(); return false; } catch (e) { return true; } }
+
+  // ---- localStorage → server ----------------------------------------------------
+  var localStorageProxy = makeStorage(local, function (op) { op.area = 'local'; queue(op); });
+  if (!define(window, 'localStorage', function () { return localStorageProxy; })) {
+    console.warn('[html-to-anything] localStorage could not be replaced; data stays in this browser only.');
+  }
+
+  // ---- sessionStorage and document.cookie in an opaque origin ------------------
+  if (throws(function () { return window.sessionStorage; })) {
+    var sessionProxy = makeStorage(new Map(), function () {});
+    define(window, 'sessionStorage', function () { return sessionProxy; });
+  }
+  if (throws(function () { return document.cookie; })) {
+    try {
+      Object.defineProperty(document, 'cookie', { configurable: true, get: function () { return ''; }, set: function () {} });
+    } catch (e) { /* leave it */ }
+  }
+
+  // ---- window.storage (Claude artifact storage API) ------------------------------
+  function call(method, path, body) {
+    return flush(false).then(function () { return request(method, path, body ? JSON.stringify(body) : undefined); });
   }
   function qs(o) { return Object.keys(o).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&'); }
   var claudeStorage = {

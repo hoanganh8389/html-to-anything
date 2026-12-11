@@ -1,21 +1,34 @@
-// One small HTTP server per app: the artifact page (with the shim injected), its data API, and nothing else.
-// Every request needs the app's share key (from the link, then a cookie), whoever and wherever it comes from:
-// a tunnel reaches the server from 127.0.0.1 too, so "local" is never taken as proof of the owner.
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+// One small HTTP server per app. Two pages and a data API, nothing else:
+//   /            the frame (our code only): remembers the visitor, embeds /__content/ in a sandboxed iframe
+//   /__content/  the artifact, with the shim injected, served with a CSP sandbox: it runs in an opaque origin,
+//                so it can neither read nor set cookies (open-setup PHASE-004 \u00a74 L1\u2013L4), even when opened directly
+//   /__h2a/*     the storage contract html_app_storage@1
+// The frame needs the app's share key (from the link, then a cookie). The content and the API need a signed
+// visitor token minted by the frame; they ignore cookies. A tunnel reaches the server from 127.0.0.1 too,
+// so "local" is never taken as proof of the owner.
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inlineJson } from './inline.mjs';
 import { jsxPage } from './jsx.mjs';
 import { openStore, StoreError } from './store.mjs';
 
 const SHIM = readFileSync(fileURLToPath(new URL('./shim.js', import.meta.url)), 'utf8');
 const MAX_BODY = 6 * 1024 * 1024;
 const VISITOR = /^[a-f0-9]{32}$/;
+const TOKEN_TTL_S = 12 * 3600;
+export const SANDBOX = 'allow-scripts allow-forms allow-popups allow-modals allow-downloads';
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'content-type, x-h2a-token',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-max-age': '600',
+};
 
 export function injectShim(html, state) {
-  const json = JSON.stringify(state).replace(/[<\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-  const tag = `<script>window.__H2A__=${json};</script><script>${SHIM}</script>`;
+  const tag = `<script>window.__H2A__=${inlineJson(state)};</script><script>${SHIM}</script>`;
   const head = /<head(\s[^>]*)?>/i.exec(html);
   if (head) return html.slice(0, head.index + head[0].length) + tag + html.slice(head.index + head[0].length);
   const doctype = /^\s*<!doctype[^>]*>/i.exec(html);
@@ -64,6 +77,38 @@ function readBody(req) {
   });
 }
 
+function escHtml(s) {
+  return String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
+}
+
+/** The page at "/": our code only. The artifact runs in the sandboxed iframe, never here. */
+export function framePage(title, src, lang = 'en') {
+  const t = escHtml(title);
+  return `<!DOCTYPE html>
+<html lang="${lang === 'vi' ? 'vi' : 'en'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${t}</title>
+<style>html,body{margin:0;height:100%;background:#fff}iframe{display:block;border:0;width:100%;height:100%}</style>
+</head>
+<body><iframe src="${escHtml(src)}" title="${t}" sandbox="${SANDBOX}" allow="clipboard-write; fullscreen"></iframe></body>
+</html>
+`;
+}
+
+/**
+ * CSP of the artifact: sandboxed (opaque origin: no cookies, no way out of the frame, even opened directly),
+ * may load scripts, styles, fonts and images from anywhere, but may only talk to its own server
+ * (open-setup PHASE-004 §4 L3: a fake page cannot send what people type to someone else's server).
+ */
+export function contentPolicy(req) {
+  const host = /^[a-z0-9.\-]+(:\d{1,5})?$/i.test(req.headers.host ?? '') ? req.headers.host : null;
+  const proto = req.headers['x-forwarded-proto'] === 'https' ? 'https' : (req.socket?.encrypted ? 'https' : 'http');
+  const self = host ? `'self' ${proto}://${host}` : "'self'";
+  return `sandbox ${SANDBOX}; connect-src ${self}; form-action ${self}; base-uri 'none'`;
+}
+
 const DENIED = {
   en: ['Ask for the link', 'This app is private. Ask the person who shared it for the full link (it ends with ?k=…).'],
   vi: ['Cần đường link đầy đủ', 'Ứng dụng này là riêng tư. Hãy xin người chia sẻ đường link đầy đủ (có đuôi ?k=…).'],
@@ -84,8 +129,37 @@ export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', 
     throw new StoreError('BAD_AREA', `Unknown area ${area}.`);
   }
 
+  function mintToken(visitor) {
+    const exp = Math.floor(Date.now() / 1000) + TOKEN_TTL_S;
+    const mac = createHmac('sha256', meta.key).update(`${meta.id}.${visitor}.${exp}`).digest('base64url');
+    return `${visitor}.${exp}.${mac}`;
+  }
+  /** The visitor a token was minted for, or null when it is forged, for another app, or expired. */
+  function visitorOf(token) {
+    const [visitor, exp, mac] = String(token).split('.');
+    if (!VISITOR.test(visitor ?? '') || !/^\d{1,12}$/.test(exp ?? '') || Number(exp) < Date.now() / 1000) return null;
+    const good = createHmac('sha256', meta.key).update(`${meta.id}.${visitor}.${exp}`).digest('base64url');
+    return sameSecret(mac, good) ? visitor : null;
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://app');
+    const isApi = url.pathname.startsWith('/__h2a/');
+    const isContent = url.pathname === '/__content/' || url.pathname === '/__content';
+
+    // Content and API: the signed visitor token only. Cookies (including the network's login cookies,
+    // which browsers send to every *.bizcity.vn) are ignored here, never read, never logged.
+    if (isApi && req.method === 'OPTIONS') return send(res, 204, '', CORS);
+    const token = url.searchParams.get('t') ?? req.headers['x-h2a-token'];
+    if (isContent || (isApi && token != null)) {
+      const visitor = token == null ? null : visitorOf(token);
+      if (!visitor) {
+        const msg = lang === 'vi' ? 'Trang đã mở quá lâu. Hãy tải lại trang.' : 'This page has been open too long. Reload it.';
+        return isApi ? send(res, 403, { error: 'BAD_TOKEN', message: msg }, CORS) : send(res, 403, `<!DOCTYPE html><meta charset="utf-8"><p style="font:16px system-ui;margin:2rem">${msg}</p>`);
+      }
+      return route(req, res, url, visitor, token, isApi ? CORS : {});
+    }
+
     const cookies = parseCookies(req.headers.cookie);
     const setCookies = [];
     const cookieAttrs = 'Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000';
@@ -113,16 +187,24 @@ export async function startServer(dir, meta, { port = 4321, host = '127.0.0.1', 
       return send(res, 302, '', { ...extra, location: url.pathname + url.search });
     }
 
+    return route(req, res, url, visitor, null, extra);
+  }
+
+  async function route(req, res, url, visitor, token, extra) {
     try {
       if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+        return send(res, 200, framePage(meta.title, `/__content/?t=${mintToken(visitor)}`, lang), {
+          ...extra,
+          'content-security-policy': "default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        });
+      }
+      if (req.method === 'GET' && token && (url.pathname === '/__content/' || url.pathname === '/__content')) {
         const appFile = join(dir, meta.kind === 'jsx' ? 'app.jsx' : 'app.html');
         if (!existsSync(appFile)) return send(res, 500, 'app file missing', extra);
-        const page = meta.kind === 'jsx' ? jsxPage(meta.title) : readFileSync(appFile, 'utf8');
-        const state = { api: '/__h2a', lang, data: meta.data, local: store.all(scopeOf('local', false, visitor)) };
-        return send(res, 200, injectShim(page, state), extra);
-      }
-      if (req.method === 'GET' && url.pathname === '/app.jsx' && meta.kind === 'jsx') {
-        return send(res, 200, readFileSync(join(dir, 'app.jsx'), 'utf8'), { ...extra, 'content-type': 'text/plain; charset=utf-8' });
+        const source = readFileSync(appFile, 'utf8');
+        const page = meta.kind === 'jsx' ? jsxPage(meta.title, source) : source;
+        const state = { api: '/__h2a', token, lang, data: meta.data, local: store.all(scopeOf('local', false, visitor)) };
+        return send(res, 200, injectShim(page, state), { ...extra, 'content-security-policy': contentPolicy(req) });
       }
       if (url.pathname === '/__h2a/kv' && req.method === 'GET') {
         const scope = scopeOf(url.searchParams.get('area'), url.searchParams.get('shared') === '1', visitor);

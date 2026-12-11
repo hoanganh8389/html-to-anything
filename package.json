@@ -1,6 +1,6 @@
 {
   "name": "@bizcity/html-to-anything",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run a Claude artifact as a real web app with one command: its own address, data that stays, a link to share with friends. Then grow it into a business application on OpenSilk with Clone Everything.",
   "type": "module",
   "license": "MIT",

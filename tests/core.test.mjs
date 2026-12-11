@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -98,8 +99,13 @@ function browser() {
 }
 
 const post = (b, base, ops) => b(`${base}/__h2a/kv`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ops }) });
+/** The frame page gives the iframe address; the content behind it carries the page state. */
+const contentUrl = async (b, base) => {
+  const frame = await (await b(`${base}/`)).text();
+  return base + /<iframe src="([^"]+)"/.exec(frame)[1];
+};
 const pageState = async (b, base) => {
-  const html = await (await b(`${base}/`)).text();
+  const html = await (await fetch(await contentUrl(b, base))).text();
   return JSON.parse(/window\.__H2A__=(.*?);<\/script>/.exec(html)[1]);
 };
 
@@ -122,8 +128,10 @@ describe('server, personal data (default)', () => {
     assert.equal(res.headers.get('location'), '/');
     const page = await b(`${ctx.base}/`);
     assert.equal(page.status, 200);
-    const html = await page.text();
-    assert.ok(html.includes('<title>Team Notes</title>'));
+    const frame = await page.text();
+    assert.ok(frame.includes('<title>Team Notes</title>'));
+    assert.ok(!frame.includes('window.__H2A__'), 'the frame runs none of the artifact');
+    const html = await (await fetch(await contentUrl(b, ctx.base))).text();
     assert.ok(html.indexOf('window.__H2A__') < html.indexOf('<title>'));
   });
 
@@ -187,5 +195,73 @@ describe('server, shared data', () => {
     assert.ok(doc.includes('`orders` (localStorage, shared by everyone): list of { customer, total } (1 rows)'));
     assert.ok(doc.includes('private notes kept with localStorage'));
     assert.ok(!doc.includes('Secret Co'));
+  });
+});
+
+describe('sandbox and visitor token (open-setup PHASE-004 §4)', () => {
+  let ctx;
+  before(async () => { ctx = await appWith(undefined); });
+  after(() => ctx.app.close());
+
+  test('the frame embeds the artifact in a sandbox without allow-same-origin, and runs no script itself', async () => {
+    const b = browser();
+    await b(`${ctx.base}/?k=${ctx.meta.key}`);
+    const res = await b(`${ctx.base}/`);
+    const frame = await res.text();
+    const sandbox = /sandbox="([^"]+)"/.exec(frame)[1];
+    assert.ok(sandbox.includes('allow-scripts'));
+    assert.ok(!sandbox.includes('allow-same-origin'));
+    assert.ok(!sandbox.includes('allow-top-navigation'));
+    assert.ok(!sandbox.includes('allow-popups-to-escape-sandbox'));
+    assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+  });
+
+  test('the content is sandboxed by its own header, so it stays sandboxed when opened directly', async () => {
+    const b = browser();
+    await b(`${ctx.base}/?k=${ctx.meta.key}`);
+    const res = await fetch(await contentUrl(b, ctx.base), { headers: { cookie: 'wordpress_logged_in_x=secret' } });
+    assert.equal(res.status, 200);
+    const csp = res.headers.get('content-security-policy');
+    assert.match(csp, /^sandbox allow-scripts/);
+    assert.ok(!csp.includes('allow-same-origin'));
+    assert.match(csp, /connect-src 'self' http:\/\/127\.0\.0\.1:\d+/);
+    assert.match(csp, /form-action 'self'/);
+    assert.equal(res.headers.getSetCookie().length, 0, 'content never sets a cookie');
+  });
+
+  test('content and API refuse a missing, forged, expired or other-app token', async () => {
+    assert.equal((await fetch(`${ctx.base}/__content/`)).status, 403);
+    const visitor = 'a'.repeat(32);
+    const sign = (key, id, exp) => `${visitor}.${exp}.${createHmac('sha256', key).update(`${id}.${visitor}.${exp}`).digest('base64url')}`;
+    const later = Math.floor(Date.now() / 1000) + 3600;
+    const good = sign(ctx.meta.key, ctx.meta.id, later);
+    assert.equal((await fetch(`${ctx.base}/__content/?t=${good}`)).status, 200);
+    for (const bad of [
+      `${visitor}.${later}.forged`,
+      sign(ctx.meta.key, ctx.meta.id, Math.floor(Date.now() / 1000) - 1),
+      sign('another-key', 'other', later),
+    ]) {
+      assert.equal((await fetch(`${ctx.base}/__content/?t=${bad}`)).status, 403);
+      const api = await fetch(`${ctx.base}/__h2a/kv?area=local&key=x&t=${bad}`);
+      assert.equal(api.status, 403);
+      assert.equal((await api.json()).error, 'BAD_TOKEN');
+    }
+  });
+
+  test('with a token the API needs no cookie, answers any origin, and takes text/plain', async () => {
+    const b = browser();
+    await b(`${ctx.base}/?k=${ctx.meta.key}`);
+    const t = new URL(await contentUrl(b, ctx.base)).searchParams.get('t');
+    const pre = await fetch(`${ctx.base}/__h2a/kv`, { method: 'OPTIONS' });
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-origin'), '*');
+    const w = await fetch(`${ctx.base}/__h2a/kv?t=${t}`, {
+      method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8', origin: 'null' },
+      body: JSON.stringify({ ops: [{ area: 'local', op: 'set', key: 'notes', value: '["x"]' }] }),
+    });
+    assert.equal(w.status, 200);
+    assert.equal(w.headers.get('access-control-allow-origin'), '*');
+    assert.deepEqual(await (await fetch(`${ctx.base}/__h2a/kv?area=local&key=notes`, { headers: { 'x-h2a-token': t } })).json(), { found: true, value: '["x"]' });
+    assert.deepEqual((await pageState(b, ctx.base)).local, { notes: '["x"]' }, 'same visitor as the frame');
   });
 });
