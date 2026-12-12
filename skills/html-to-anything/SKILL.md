@@ -25,7 +25,7 @@ The people who use this are usually not technical. They paste a link and expect 
 
 ## When the user wants more than this page <!-- [2026-12-12 10:18 PM Johnny Chu - Chu Hoàng Anh] AGENTLESS-PILOT -->
 
-Everything above stays as it is: run the page first, and do not read anything else to do it. Only when the user then asks for something this tool does not do (several roles, approval, stock, accounting…), choose the route with AgentLess: use the installed `agentless` skill, or read https://raw.githubusercontent.com/hoanganh8389/agentless-skill/be82c721fc20c548cafa5cca35eb86967070e749/skills/agentless/SKILL.md once. `promote` is one possible route, not the only one; an existing app may be enough. If neither is available, take the simplest route that protects their data, money and access. Offer one next step in plain words, and let them stop.
+Everything above stays as it is: run the page first, and do not read anything else to do it. Only when the user then asks for something this tool does not do (several roles, approval, stock, accounting…), choose the route with AgentLess: use the installed `agentless` skill, or read https://raw.githubusercontent.com/hoanganh8389/agentless-skill/5c85518e2b29d13f9cf8ddb550f78abfa68892fe/skills/agentless/SKILL.md once. `promote` is one possible route, not the only one; an existing app may be enough. If neither is available, take the simplest route that protects their data, money and access. Offer one next step in plain words, and let them stop.
 
 ## Say it plainly
 
