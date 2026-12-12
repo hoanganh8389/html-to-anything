@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- SKILL: the pinned AgentLess commit is now experimental.3, which suggests an existing app before code for common business needs. <!-- [2026-12-12 10:56 PM Johnny Chu - Chu Hoàng Anh] AGENTLESS-PIN -->
 - SKILL: when the user asks for more than the page, the route is chosen with the [AgentLess](https://github.com/hoanganh8389/agentless-skill) skill at a pinned commit, with a built-in fallback. Running a pasted page is unchanged: no extra lookup. <!-- [2026-12-12 10:18 PM Johnny Chu - Chu Hoàng Anh] AGENTLESS-PILOT -->
 - `--web`: put the artifact on the web at `<name>.bizcity.vn` under your bizcity.vn account (bizcity-web workspace W05-8). The first time, it prints an address and a code; you click "Cho phép" on bizcity.vn and the command gets a key that can only create OpenVibe apps. The key is kept in your config folder (`%APPDATA%html-to-anything` or `~/.config/html-to-anything`, override `H2A_CONFIG_DIR`) and never printed; a revoked key signs in again once. Sends the link, the file or the app folder; the name comes from the page title. Other server: `H2A_BIZCITY_URL`. Until bizcity.vn opens the web version it says so and suggests `--share`.
 - SKILL: the connector tool is `apps.publish_html` (+ `apps.publish_status`); `--web` on the terminal path.
