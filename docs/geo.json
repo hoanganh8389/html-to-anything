@@ -13,7 +13,8 @@
     "html-to-app",
     "run-claude-artifact",
     "share-web-page",
-    "agent-skills"
+    "agent-skills",
+    "less-rewriting"
   ],
   "foundations": [
     {
