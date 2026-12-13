@@ -105,13 +105,17 @@ npm run test:browser:host                          # the same at <name>.localhos
 MIT License.
 
 <!-- opensilk:value:start -->
-> **Stop wasting AI tokens rebuilding the same business infrastructure.**
+> **Agent Less. Build More.** Why pay AI to solve the same problem twice?
 >
-> Every time we vibe-code a business application, AI tends to rebuild master data, document workflows, permissions, database structures and integrations. What if most of that foundation was already available?
+> - **Less Rebuilding:** reuse the OpenSilk foundation.
+> - **Less Rewriting:** reuse capabilities from Open Library.
+> - **Less Rediscovery:** reuse business knowledge through Silk Threads.
 >
-> - Start with 90% done. Build with Dual Trust.
-> - AI does not rebuild the foundation. People do not need to become technical experts. Both focus on the business.
-> - Own your code and your data.
+> **This repo — Less Rewriting:** a page you already have keeps working and gains storage and sharing.
+>
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open Library](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+>
+> Start with 90% done. Build with Dual Trust.
 <!-- opensilk:value:end -->
 
 <!-- opensilk:footer:start -->
@@ -163,27 +167,30 @@ One Business Document. One App. 10 Minutes.
 <!-- opensilk:ecosystem:start -->
 ## OpenSilk ecosystem
 
-| Repo | Role |
-| --- | --- |
-| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | Agent Skills catalog and Claude Code plugin marketplace |
-| [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Proof: reproducible token and cost benchmarks |
-| [opensilk-growth](https://github.com/hoanganh8389/opensilk-growth) | Distribution: value statement, keywords, SEO audit |
-| [opensilk-agent-kit](https://github.com/hoanganh8389/opensilk-agent-kit) | Start here: skills + pinned core + `plan/fetch/verify` tool |
-| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | ERP: sales, purchasing, inventory, accounting, customers |
-| [opensilk-accounting-kit](https://github.com/hoanganh8389/opensilk-accounting-kit) | Accounting software, or post any app to a real ledger |
-| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | CRM: one contact_id across channels, inbox |
-| [clone-everything](https://github.com/hoanganh8389/clone-everything) | One business document → one app in 10 minutes |
-| [excel-to-anything](https://github.com/hoanganh8389/excel-to-anything) | One Excel → one working app |
-| [screenshot-to-anything](https://github.com/hoanganh8389/screenshot-to-anything) | Screenshots of rented software → your own app |
-| **html-to-anything** (this repo) | A Claude artifact link → a web page that remembers and shares |
-| [vibe-to-production](https://github.com/hoanganh8389/vibe-to-production) | The app you built with AI → evidence it is ready for production |
-| [open-silk](https://github.com/hoanganh8389/open-silk) | Core runtime `@bizcity/*`: master data, documents, sync |
-| [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | Accounting engine (Vietnam, double-entry ledger) |
-| [open-cake](https://github.com/hoanganh8389/open-cake) | Customer framework (web CRM) |
-| [open-kiot](https://github.com/hoanganh8389/open-kiot) | Retail POS for store chains (API skeleton and pricing engine; checkout planned) |
-| [tracking-open-library](https://github.com/hoanganh8389/tracking-open-library) | WordPress plugin: community tracking for the Bizcity Open Library (read-only webhook, verified sync, CPT projection) |
+| Repo | Role | Reduces |
+| --- | --- | --- |
+| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | Agent Skills catalog and Claude Code plugin marketplace | Less Rewriting |
+| [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Proof: reproducible token and cost benchmarks | Less Rediscovery |
+| [opensilk-growth](https://github.com/hoanganh8389/opensilk-growth) | Distribution: value statement, keywords, SEO audit | Less Rewriting |
+| [open-agent](https://github.com/hoanganh8389/open-agent) | Thin bridge for AI agents: local identity and signed work receipts, no account, no telemetry (experimental) | Less Rewriting |
+| [opensilk-agent-kit](https://github.com/hoanganh8389/opensilk-agent-kit) | Start here: skills + pinned core + `plan/fetch/verify` tool | Less Rebuilding |
+| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | ERP: sales, purchasing, inventory, accounting, customers | Less Rebuilding |
+| [opensilk-accounting-kit](https://github.com/hoanganh8389/opensilk-accounting-kit) | Accounting software, or post any app to a real ledger | Less Rediscovery |
+| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | CRM: one contact_id across channels, inbox | Less Rebuilding |
+| [clone-everything](https://github.com/hoanganh8389/clone-everything) | One business document → one app in 10 minutes | Less Rebuilding |
+| [excel-to-anything](https://github.com/hoanganh8389/excel-to-anything) | One Excel → one working app | Less Rediscovery |
+| [screenshot-to-anything](https://github.com/hoanganh8389/screenshot-to-anything) | Screenshots of rented software → your own app | Less Rebuilding |
+| **html-to-anything** (this repo) | A Claude artifact link → a web page that remembers and shares | Less Rewriting |
+| [vibe-to-production](https://github.com/hoanganh8389/vibe-to-production) | The app you built with AI → evidence it is ready for production | Less Rebuilding |
+| [agentless-skill](https://github.com/hoanganh8389/agentless-skill) | Decision skill: the simplest safe route first, OpenSilk only when needed (experimental) | — |
+| [open-silk](https://github.com/hoanganh8389/open-silk) | Framework: the foundation you do not rebuild (`@bizcity/*`) | Less Rebuilding |
+| [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | Accounting engine (Vietnam, double-entry ledger) | Less Rediscovery |
+| [open-cake](https://github.com/hoanganh8389/open-cake) | Customer framework (web CRM) | Less Rediscovery |
+| [open-kiot](https://github.com/hoanganh8389/open-kiot) | Retail POS for store chains (API skeleton and pricing engine; checkout planned) | Less Rediscovery |
+| [tracking-open-library](https://github.com/hoanganh8389/tracking-open-library) | WordPress plugin: community tracking for the Bizcity Open Library (read-only webhook, verified sync, CPT projection) | Less Rewriting |
+| [opensilk-pilot](https://github.com/hoanganh8389/opensilk-pilot) | Pilot: stock transfer between two stores, built with the Business App Starter | Less Rebuilding |
 
-_Build less infrastructure. Build more business. Own your code. Own your data._
+_The more we build, the less we need to build again._
 <!-- opensilk:ecosystem:end -->
 
 <!-- opensilk:contact:start -->
