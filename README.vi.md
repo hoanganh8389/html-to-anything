@@ -105,9 +105,9 @@ npm run test:browser:host                          # như trên, ở <tên>.loca
 Giấy phép MIT.
 
 <!-- opensilk:campaign:start -->
-<p align="center"><a href="https://github.com/hoanganh8389/open-silk"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.vi.svg" alt="BỎ SAAS NGAY. 10 phút. 90% đã xong. Nếu bạn muốn." width="720"></a></p>
+<p align="center"><a href="https://github.com/hoanganh8389/open-silk"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.vi.svg" alt="Bỏ SaaS chỉ trong 10 phút, 90% đã xong, nếu bạn muốn." width="720"></a></p>
 
-**BỎ SAAS NGAY. 10 phút. 90% đã xong. Nếu bạn muốn.**
+**Bỏ SaaS chỉ trong 10 phút, 90% đã xong, nếu bạn muốn.**
 
 **Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.**
 
@@ -138,9 +138,9 @@ Giấy phép MIT.
 <!-- opensilk:footer:start -->
 ---
 
-## [BỎ SAAS NGAY](https://github.com/hoanganh8389/open-silk)
+## [Bỏ SaaS chỉ trong 10 phút](https://github.com/hoanganh8389/open-silk)
 
-**10 phút. 90% đã xong. Nếu bạn muốn.**
+**90% đã xong, nếu bạn muốn.**
 
 Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.
 
