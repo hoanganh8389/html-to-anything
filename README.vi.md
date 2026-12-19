@@ -122,6 +122,8 @@ Giấy phép MIT.
 <!-- opensilk:campaign:end -->
 
 <!-- opensilk:value:start -->
+> **AI có trí thông minh. Silks trao cho AI kinh nghiệm.**
+>
 > **Agent Less. Build More.** Tại sao phải trả tiền cho AI để giải quyết lại một vấn đề đã được giải quyết?
 >
 > - **Less Rebuilding:** dùng lại nền tảng OpenSilk.
@@ -132,7 +134,7 @@ Giấy phép MIT.
 >
 > [Thử AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open Library](https://bizcity.vn/open-library/) · [Xem benchmark](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
 >
-> **OpenSilk — Framework Neuralese mã nguồn mở cho phần mềm doanh nghiệp liên thông kế toán do AI xây dựng.** Open Neuralese, chuẩn ngữ nghĩa mở giúp agent AI tìm và dùng lại tri thức, năng lực nghiệp vụ, hiện là bản nháp. Sổ đúng. Dữ liệu của mình.
+> **OpenSilk — Framework Neuralese mã nguồn mở tích lũy kinh nghiệm thực tế để AI xây phần mềm doanh nghiệp liên thông kế toán.** Open Neuralese, chuẩn ngữ nghĩa mở giúp agent AI tìm và dùng lại tri thức, năng lực nghiệp vụ, hiện là bản nháp. Sổ đúng. Dữ liệu của mình.
 <!-- opensilk:value:end -->
 
 <!-- opensilk:footer:start -->
@@ -210,7 +212,7 @@ Công cụ của chiến dịch: [Clone Everything](https://github.com/hoanganh8
 | [tracking-open-library](https://github.com/hoanganh8389/tracking-open-library) | Open Library: Thư viện tri thức và năng lực cho AI (plugin WordPress, nhận chỉ đọc, đồng bộ có kiểm, API cho agent) | Less Rewriting |
 | [opensilk-pilot](https://github.com/hoanganh8389/opensilk-pilot) | Pilot: điều chuyển hàng giữa hai cửa hàng, dựng bằng Business App Starter | Less Rebuilding |
 
-_Càng xây nhiều, càng ít phải xây lại._
+_Càng nhiều dự án. Càng nhiều Silk. Càng nhiều kinh nghiệm để kế thừa._
 <!-- opensilk:ecosystem:end -->
 
 <!-- opensilk:contact:start -->
