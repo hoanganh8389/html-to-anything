@@ -127,12 +127,12 @@ MIT License.
 > **Agent Less. Build More.** Why pay AI to solve the same problem twice?
 >
 > - **Less Rebuilding:** reuse the OpenSilk foundation.
-> - **Less Rewriting:** reuse capabilities from Open Library.
+> - **Less Rewriting:** reuse capabilities from Open BA.
 > - **Less Rediscovery:** reuse business knowledge through Silk Threads.
 >
 > **This repo — Less Rewriting:** a page you already have keeps working and gains storage and sharing.
 >
-> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open Library](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
 >
 > **OpenSilk — The open-source Neuralese framework for accumulating real-world business expertise for AI-built, accounting-connected software.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
 <!-- opensilk:value:end -->
@@ -199,7 +199,7 @@ Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-
 | [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | ERP: sales, purchasing, inventory, accounting, customers | Less Rebuilding |
 | [opensilk-accounting-kit](https://github.com/hoanganh8389/opensilk-accounting-kit) | Accounting software, or post any app to a real ledger | Less Rediscovery |
 | [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | CRM: one contact_id across channels, inbox | Less Rebuilding |
-| [clone-everything](https://github.com/hoanganh8389/clone-everything) | One business document → one app in 10 minutes (target) | Less Rebuilding |
+| [clone-everything](https://github.com/hoanganh8389/clone-everything) | One business document → one app in 10 minutes | Less Rebuilding |
 | [excel-to-anything](https://github.com/hoanganh8389/excel-to-anything) | One Excel → one working app | Less Rediscovery |
 | [screenshot-to-anything](https://github.com/hoanganh8389/screenshot-to-anything) | Screenshots of rented software → your own app | Less Rebuilding |
 | **html-to-anything** (this repo) | A Claude artifact link → a web page that remembers and shares | Less Rewriting |
@@ -209,7 +209,8 @@ Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-
 | [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | Accounting engine (Vietnam, double-entry ledger) | Less Rediscovery |
 | [open-cake](https://github.com/hoanganh8389/open-cake) | Customer framework (web CRM) | Less Rediscovery |
 | [open-kiot](https://github.com/hoanganh8389/open-kiot) | Retail POS for store chains (API skeleton and pricing engine; checkout planned) | Less Rediscovery |
-| [tracking-open-library](https://github.com/hoanganh8389/tracking-open-library) | Open Library: the AI Knowledge & Capability Library (WordPress plugin, read-only intake, verified sync, agent API) | Less Rewriting |
+| [open-ba](https://github.com/hoanganh8389/open-ba) | Open BA: open-source business analysis library (business map, playbooks, Silk lookup, daily scoreboard) | Less Rediscovery |
+| [tracking-open-library](https://github.com/hoanganh8389/tracking-open-library) | Open BA website: WordPress plugin for bizcity.vn (read-only intake, verified sync, agent API) | Less Rewriting |
 | [opensilk-pilot](https://github.com/hoanganh8389/opensilk-pilot) | Pilot: stock transfer between two stores, built with the Business App Starter | Less Rebuilding |
 
 _More projects. More Silks. More experience to inherit._
