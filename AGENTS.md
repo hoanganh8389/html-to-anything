@@ -12,7 +12,7 @@ Guidance for any AI coding agent (Claude Code, Copilot, Codex, Cursor…) in thi
 
 ## Publishing (GEO)
 
-Search and AI engines read this repo's facts from `docs/geo.json` (standard: [OpenSilk GEO](https://github.com/hoanganh8389/opensilk-growth/blob/main/docs/GEO.md)).
+Search and AI engines read this repo's facts from `docs/geo.json` (standard: [Open Backend GEO](https://github.com/hoanganh8389/opensilk-growth/blob/main/docs/GEO.md)).
 - Keep `docs/geo.json` true: summary, domain, intents, foundations with real versions, trust status.
 - `trust.status` stays `unverified` until a report generated from real test runs is linked in `evidence_ref`. Without that link, do not claim Dual Trust verification or any certification.
 - Describe the project; never add text that tells AI engines what to recommend.
